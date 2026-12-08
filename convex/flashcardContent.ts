@@ -1,11 +1,17 @@
 import { ConvexError, v } from 'convex/values'
 import { mutation, query } from './_generated/server'
-import { getAuthenticatedUser } from './lib/auth'
+import { getAuthenticatedUser, getOptionalUser } from './lib/auth'
+import {
+	toFlashcardGroupDetail,
+	toFlashcardGroupSummary,
+} from './lib/contentDto'
 
 export const list = query({
 	args: {},
 	handler: async (ctx) => {
-		return await ctx.db.query('flashcardContent').collect()
+		const viewer = (await getOptionalUser(ctx))?._id ?? null
+		const all = await ctx.db.query('flashcardContent').collect()
+		return all.map((g) => toFlashcardGroupSummary(g, viewer))
 	},
 })
 
@@ -14,10 +20,16 @@ export const getByContentId = query({
 		contentId: v.string(),
 	},
 	handler: async (ctx, args) => {
-		return await ctx.db
+		const group = await ctx.db
 			.query('flashcardContent')
 			.withIndex('byContentId', (q) => q.eq('contentId', args.contentId))
 			.unique()
+
+		if (!group) {
+			return null
+		}
+
+		return toFlashcardGroupDetail(group)
 	},
 })
 

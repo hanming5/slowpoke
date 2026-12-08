@@ -3,11 +3,11 @@ import { useMutation } from 'convex/react'
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
-import type { FlashcardGroup } from '@/types/content'
+import type { FlashcardGroupSummary } from '@/types/content'
 import { api } from '../../../convex/_generated/api'
 
 interface FlashcardGroupListProps {
-	groups: FlashcardGroup[]
+	groups: FlashcardGroupSummary[]
 }
 
 const difficultyColors: Record<string, string> = {
@@ -84,7 +84,7 @@ export const FlashcardGroupList = ({ groups }: FlashcardGroupListProps) => {
 							</div>
 
 							<div className="flex items-center gap-2 text-sm text-muted-foreground">
-								<span>{group.cards.length} cards</span>
+								<span>{group.cardCount} cards</span>
 								<span>·</span>
 								<span className="capitalize">
 									{group.category.replace('-', ' ')}
@@ -103,7 +103,7 @@ export const FlashcardGroupList = ({ groups }: FlashcardGroupListProps) => {
 							</div>
 						</Link>
 
-						{group.source === 'convex' && (
+						{group.isOwner && (
 							<div className="flex items-center gap-2 pt-1 border-t border-border">
 								{confirmingId === group.id ? (
 									<>

@@ -3,11 +3,11 @@ import { useMutation } from 'convex/react'
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
-import type { Quiz } from '@/types/content'
+import type { QuizSummary } from '@/types/content'
 import { api } from '../../../convex/_generated/api'
 
 interface QuizListProps {
-	quizzes: Quiz[]
+	quizzes: QuizSummary[]
 }
 
 const difficultyColors: Record<string, string> = {
@@ -97,7 +97,7 @@ export const QuizList = ({ quizzes }: QuizListProps) => {
 							</div>
 
 							<div className="flex items-center gap-2 text-sm text-muted-foreground">
-								<span>{quiz.questions.length} questions</span>
+								<span>{quiz.questionCount} questions</span>
 								<span>·</span>
 								<span
 									className={cn(
@@ -121,7 +121,7 @@ export const QuizList = ({ quizzes }: QuizListProps) => {
 							</div>
 						</Link>
 
-						{quiz.source === 'convex' && (
+						{quiz.isOwner && (
 							<div className="flex items-center gap-2 pt-1 border-t border-border">
 								{confirmingId === quiz.id ? (
 									<>

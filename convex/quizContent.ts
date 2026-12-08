@@ -1,12 +1,16 @@
 import { ConvexError, v } from 'convex/values'
 import { mutation, query } from './_generated/server'
-import { getAuthenticatedUser } from './lib/auth'
+import { getAuthenticatedUser, getOptionalUser } from './lib/auth'
+import { toQuizDetail, toQuizSummary } from './lib/contentDto'
 
 export const list = query({
 	args: {},
 	handler: async (ctx) => {
+		const viewer = (await getOptionalUser(ctx))?._id ?? null
 		const all = await ctx.db.query('quizContent').collect()
-		return all.filter((q) => q.status !== 'draft')
+		return all
+			.filter((q) => q.status !== 'draft')
+			.map((q) => toQuizSummary(q, viewer))
 	},
 })
 
@@ -15,10 +19,17 @@ export const getByContentId = query({
 		contentId: v.string(),
 	},
 	handler: async (ctx, args) => {
-		return await ctx.db
+		const quiz = await ctx.db
 			.query('quizContent')
 			.withIndex('byContentId', (q) => q.eq('contentId', args.contentId))
 			.unique()
+
+		// Drafts are only reachable by their author through getDraft.
+		if (!quiz || quiz.status === 'draft') {
+			return null
+		}
+
+		return toQuizDetail(quiz)
 	},
 })
 

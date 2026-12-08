@@ -28,6 +28,11 @@ export type Quiz = {
 	status?: QuizStatus
 }
 
+export type QuizSummary = Omit<Quiz, 'questions' | 'status'> & {
+	questionCount: number
+	isOwner: boolean
+}
+
 export type FlashcardCard = {
 	front: string
 	back: string
@@ -43,4 +48,9 @@ export type FlashcardGroup = {
 	title: string
 	cards: FlashcardCard[]
 	source: ContentSource
+}
+
+export type FlashcardGroupSummary = Omit<FlashcardGroup, 'cards'> & {
+	cardCount: number
+	isOwner: boolean
 }

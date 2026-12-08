@@ -2,8 +2,18 @@ import type {
 	FlashcardGroup as StaticFlashcardGroup,
 	Quiz as StaticQuiz,
 } from 'content-collections'
-import type { FlashcardGroup, Quiz } from '@/types/content'
-import type { Doc } from '../../convex/_generated/dataModel'
+import type {
+	FlashcardGroup,
+	FlashcardGroupSummary,
+	Quiz,
+	QuizSummary,
+} from '@/types/content'
+import type {
+	FlashcardGroupDetailDto,
+	FlashcardGroupSummaryDto,
+	QuizDetailDto,
+	QuizSummaryDto,
+} from '../../../convex/lib/contentDto'
 
 export const mapStaticQuiz = (quiz: StaticQuiz): Quiz => ({
 	id: quiz.id,
@@ -33,30 +43,71 @@ export const mapStaticFlashcardGroup = (
 	source: 'static',
 })
 
-export const mapConvexQuiz = (doc: Doc<'quizContent'>): Quiz => ({
-	id: doc.contentId,
-	type: doc.type,
-	category: doc.category,
-	subcategory: doc.subcategory,
-	difficulty: doc.difficulty,
-	tags: doc.tags,
-	version: doc.version,
-	title: doc.title,
-	questions: doc.questions,
+export const mapStaticQuizSummary = (quiz: StaticQuiz): QuizSummary => {
+	const { questions, status: _, ...rest } = mapStaticQuiz(quiz)
+	return { ...rest, questionCount: questions.length, isOwner: false }
+}
+
+export const mapStaticFlashcardGroupSummary = (
+	group: StaticFlashcardGroup,
+): FlashcardGroupSummary => {
+	const { cards, ...rest } = mapStaticFlashcardGroup(group)
+	return { ...rest, cardCount: cards.length, isOwner: false }
+}
+
+export const mapConvexQuiz = (dto: QuizDetailDto): Quiz => ({
+	id: dto.contentId,
+	type: dto.type,
+	category: dto.category,
+	subcategory: dto.subcategory,
+	difficulty: dto.difficulty,
+	tags: dto.tags,
+	version: dto.version,
+	title: dto.title,
+	questions: dto.questions,
 	source: 'convex',
-	status: doc.status ?? 'published',
+	status: 'published',
+})
+
+export const mapConvexQuizSummary = (dto: QuizSummaryDto): QuizSummary => ({
+	id: dto.contentId,
+	type: dto.type,
+	category: dto.category,
+	subcategory: dto.subcategory,
+	difficulty: dto.difficulty,
+	tags: dto.tags,
+	version: dto.version,
+	title: dto.title,
+	questionCount: dto.questionCount,
+	isOwner: dto.isOwner,
+	source: 'convex',
 })
 
 export const mapConvexFlashcardGroup = (
-	doc: Doc<'flashcardContent'>,
+	dto: FlashcardGroupDetailDto,
 ): FlashcardGroup => ({
-	id: doc.contentId,
-	category: doc.category,
-	subcategory: doc.subcategory,
-	difficulty: doc.difficulty,
-	tags: doc.tags,
-	version: doc.version,
-	title: doc.title,
-	cards: doc.cards,
+	id: dto.contentId,
+	category: dto.category,
+	subcategory: dto.subcategory,
+	difficulty: dto.difficulty,
+	tags: dto.tags,
+	version: dto.version,
+	title: dto.title,
+	cards: dto.cards,
+	source: 'convex',
+})
+
+export const mapConvexFlashcardGroupSummary = (
+	dto: FlashcardGroupSummaryDto,
+): FlashcardGroupSummary => ({
+	id: dto.contentId,
+	category: dto.category,
+	subcategory: dto.subcategory,
+	difficulty: dto.difficulty,
+	tags: dto.tags,
+	version: dto.version,
+	title: dto.title,
+	cardCount: dto.cardCount,
+	isOwner: dto.isOwner,
 	source: 'convex',
 })
